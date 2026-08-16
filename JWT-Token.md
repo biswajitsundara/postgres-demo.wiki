@@ -34,6 +34,51 @@ ON CONFLICT (email) DO NOTHING;
 * This will return `200-OK`
 
 ## Test the auth service through code
+```python
+import jwt
+import requests
+
+AUTH_SERVICE_URL = "http://localhost:8001/v1/auth"
+
+def test_auth_flow():
+    print("--- 1. Testing Valid Login ---")
+    response = requests.post(
+        f"{AUTH_SERVICE_URL}/login",
+        data={"username": "alice@acme.com", "password": "password123"}
+    )
+    assert response.status_code == 200, f"Login failed: {response.text}"
+    tokens = response.json()
+    access_token = tokens["access_token"]
+    refresh_token = tokens["refresh_token"]
+    print("SUCCESS: Received Access & Refresh Tokens")
+
+    print("\n--- 2. Inspecting Access Token Claims ---")
+    # Decode token payload without verifying signature just to inspect claims
+    decoded_payload = jwt.decode(access_token, options={"verify_signature": False})
+    print(f"Decoded User ID: {decoded_payload.get('user_id')}")
+    print(f"Decoded Tenant ID: {decoded_payload.get('tenant_id')}")
+
+    print("\n--- 3. Testing Token Refresh ---")
+    refresh_response = requests.post(
+        f"{AUTH_SERVICE_URL}/refresh",
+        json={"refresh_token": refresh_token}
+    )
+    assert refresh_response.status_code == 200, f"Refresh failed: {refresh_response.text}"
+    print("SUCCESS: New Access Token generated using Refresh Token")
+
+    print("\n--- 4. Testing Invalid Password ---")
+    bad_login = requests.post(
+        f"{AUTH_SERVICE_URL}/login",
+        data={"username": "alice@acme.com", "password": "WrongPassword!"}
+    )
+    assert bad_login.status_code == 401, "Should have failed with 401 Unauthorized"
+    print("SUCCESS: Bad credentials correctly rejected (401 Unauthorized)")
+
+    print("\n ALL TESTS PASSED SUCCESSFULLY!")
+
+if __name__ == "__main__":
+    test_auth_flow()
+```
 
 
 ## The Auth Service
