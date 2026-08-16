@@ -1,4 +1,10 @@
-## How to Test
+## 1. What is memory service
+
+
+## 2. Architecture
+![alt](https://github.com/biswajitsundara/postgres-demo/blob/master/assets/agent_memory_service_flow.svg)
+
+## 3. How to Test
 * First run the auth_service.py `uvicorn src.production.auth_service:app --reload --port 8001`
 * Go to the login service and enter
 ```python
