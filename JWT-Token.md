@@ -1,0 +1,41 @@
+## 1. Generate JWT_SECRET
+* Run the code in terminal  `python -c "import secrets; print(secrets.token_hex(32))"`
+* Copy the hex code from terminal something like `546456456bbdf53453453`
+* In the .env file add this code `JWT_SECRET=546456456bbdf5345345`
+* This is the super key that would ensure our API accepts only from authenticated sources
+
+
+## 2. Create Postgres users table
+
+```sql
+-- Create the users table
+CREATE TABLE users (
+    email VARCHAR(255) PRIMARY KEY,
+    user_id VARCHAR(64) UNIQUE NOT NULL,
+    tenant_id VARCHAR(64) NOT NULL,
+    hashed_password VARCHAR(255) NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Insert demo users with pre-hashed passwords
+-- Passwords below are: 'SecurePassword123!' and 'JarvisPassword456!'
+INSERT INTO users (email, user_id, tenant_id, hashed_password) VALUES
+('alice@acme.com', 'usr_alice_123', 'tenant_acme_corp', '$2b$12$ijrvdZ3TjgXPPGPYI./QouibUoIIkR/2N6FhuAAqQO9ofb39.wLKu'),
+('bob@stark.com', 'usr_bob_999', 'tenant_stark_ind', '$2b$12$K1rA86i7yOIXQ25mF.09y.LpC3bV58b8lTylB5Fm.K6z3v75i3c1G')
+ON CONFLICT (email) DO NOTHING;
+```
+
+## Test the auth service
+* Run the command `uvicorn src.production.auth_service:app --reload --port 8001`
+* Then go to `http://localhost:8001/docs`
+* Enter the user name : `alice@acme.com`
+* password: `password123`
+* This will return `200-OK`
+
+## Test the auth service through code
+
+
+## The Auth Service
+
+
