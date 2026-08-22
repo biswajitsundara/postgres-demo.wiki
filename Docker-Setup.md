@@ -1,0 +1,1 @@
+- From the desktop launch `docker desktop`
