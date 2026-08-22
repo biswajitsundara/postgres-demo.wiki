@@ -25,5 +25,11 @@ redis-cli -u redis://default:35873@fsd-fsd-sdfsd.db.redis.io:6427
 - If you get the response `pong`
 - then its working.
 
+## 5. Install Redis Insight
+- On the same redis cloud -> databases
+- Near access card, check the data card
+- Check the option explore data, it will prompt to install `Redis insight` for first time
+- When we run the code, we can see data in the redis insight.
+
 ## Note
 There are various ways to setup Redis in local/docker, check the one that you are comfortable with
