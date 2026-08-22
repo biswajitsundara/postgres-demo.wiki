@@ -1,1 +1,2 @@
 - From the desktop launch `docker desktop`
+- Run the command `docker info`
