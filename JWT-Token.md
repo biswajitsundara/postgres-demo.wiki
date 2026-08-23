@@ -26,14 +26,14 @@ INSERT INTO users (email, user_id, tenant_id, hashed_password) VALUES
 ON CONFLICT (email) DO NOTHING;
 ```
 
-## Test the auth service
+## 3. Test the auth service
 * Run the command `uvicorn src.production.auth_service:app --reload --port 8001`
 * Then go to `http://localhost:8001/docs`
 * Enter the user name : `alice@acme.com`
 * password: `password123`
 * This will return `200-OK`
 
-## Test the auth service through code
+## 4. Test the auth service through code
 ```python
 import jwt
 import requests
