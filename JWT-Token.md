@@ -5,7 +5,69 @@
 * This is the super key that would ensure our API accepts only from authenticated sources
 
 
-## 2. Create Postgres users table
+## 2. The Architecture
+```text
+       ┌─────────────────────────────────────────┐
+       │   Client / Frontend                     │
+       └──────────────────┬──────────────────────┘
+                          │
+                          │ 1. Sends User Credentials (e.g., username/password)
+                          ▼
+┌────────────────────────────────────────────────────────┐
+│   Auth / Token Issuing Server                          │
+│                                                        │
+│   • Has JWT_SECRET stored internally in environment    │
+│   • Generates Payload: {"user_id": 123, "role": "admin"}│
+│   • Signs Payload + JWT_SECRET ──► Creates Signature    │
+└──────────────────┬─────────────────────────────────────┘
+                   │
+                   │ 2. Returns Token to Client:
+                   │    [ Header ] . [ Payload ] . [ Signature ]
+                   ▼
+       ┌─────────────────────────────────────────┐
+       │   Client / Frontend                     │
+       └──────────────────┬──────────────────────┘
+                          │
+                          │ 3. Client includes Token in Header for future requests:
+                          │    Authorization: Bearer <Token>
+                          ▼
+┌────────────────────────────────────────────────────────┐
+│   Application Service (service.py)                     │
+│                                                        │
+│   • Has the SAME JWT_SECRET stored in environment      │
+│   • Calls: jwt.decode(token, JWT_SECRET, ...)          │
+│   • Uses JWT_SECRET locally to re-calculate signature  │
+│   • If signatures match ──► Request is genuine!        │
+└────────────────────────────────────────────────────────┘
+```
+
+
+## 3. Generate Password Hash
+* Store this password in the table
+```python
+"""
+Run the script to generate the hash for password string
+Insert this hash into the database users table
+
+UPDATE users 
+SET hashed_password = '$2b$12$ijrvdZ3TjgXPPGPYI./QouibUoIIkR/2N6FhuAAqQO9ofb39.wLKu' 
+WHERE email = 'alice@acme.com';
+"""
+
+import bcrypt
+
+# Replace 'password123' with the exact password you want to log in with
+plain_password = "password123"
+
+# Generate hash
+salt = bcrypt.gensalt()
+hashed = bcrypt.hashpw(plain_password.encode('utf-8'), salt).decode('utf-8')
+
+print("\n--- COPY THIS HASH ---")
+print(hashed)
+print("----------------------\n")
+```
+## 4. Create Postgres users table
 
 ```sql
 -- Create the users table
@@ -26,14 +88,14 @@ INSERT INTO users (email, user_id, tenant_id, hashed_password) VALUES
 ON CONFLICT (email) DO NOTHING;
 ```
 
-## 3. Test the auth service
+## 5. Test the auth service
 * Run the command `uvicorn src.production.auth_service:app --reload --port 8001`
 * Then go to `http://localhost:8001/docs`
 * Enter the user name : `alice@acme.com`
 * password: `password123`
 * This will return `200-OK`
 
-## 4. Test the auth service through code
+## 6. Test the auth service through code
 ```python
 import jwt
 import requests
@@ -79,5 +141,3 @@ def test_auth_flow():
 if __name__ == "__main__":
     test_auth_flow()
 ```
-
-
